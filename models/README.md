@@ -4,6 +4,15 @@
 |---|---|
 | `multilayer_irz/` | 3-layer OGS model, template: the 15 random inputs are `{{{ :name }}}` placeholders in `MULTI_BW_line_IRZ.prj` |
 | `multilayer_irz_nominal/` | same model with the nominal values (μ below) filled in |
+| `new_model/` | 1-layer OGS model (Kim, 2026-11), template: 5 random inputs as `{{{ :name }}}` placeholders in `BW_One_Andrea_tempVisc.prj` (T-dependent brine viscosity) and `BW_One_Andrea_constVisc.prj` (5.99e-4 Pa·s) |
+
+## 1-layer model (`new_model/`)
+
+- The sandstone is the middle layer of the 3-layer model (`Sand_3`, medium 1, z = −1309.1 … −1338.0 m, 28.9 m) between two clay layers. The placeholders use the middle-layer names: `thermal_conductivity_sandstone2`, `specific_heat_capacity_sandstone2`, `density_sandstone2`, `sandstone_porosity_parameter_3`, `kappa_Sandstone_3` (`inputs_onelayer()` in `src/inputs.jl`).
+- Half domain 4000 × 2000 m, symmetry plane y = 0 (no-flow; Dirichlet T and p only on x = 0, x = 4000, y = 2000). Injection well at x = 1500 m, production well at x = 2500 m (1000 m spacing; the 3-layer model has 1250 / 2250 m).
+- Rate: Line source 3.717e-4 m³/(s·m) (the OGS HT pressure equation is volumetric) × 28.9 m = 10.7 L/s in the half domain, 21.5 L/s for the full doublet.
+- Template vs Kim's file: only the 5 values (2.38, 820, 2690, 0.2, 2.39e-13) and one comment ("einfügen" → "einfuegen": Mustache cannot read Latin-1). Checked by `scripts/tests/test_onelayer_template.jl`.
+- Model code: `src/model_onelayer.jl` (well series at the exact line nodes, crossing year, thermal / pump / net energy); post-processing checked by `scripts/tests/test_onelayer_postprocessing.jl`.
 
 ## Layers
 
