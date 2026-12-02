@@ -38,7 +38,7 @@ end
 """
     inputs_onelayer()
 
-The 5 random inputs of the 1-layer model (models/onelayer_irz): its sandstone is the middle layer
+The 5 random inputs of the 1-layer model (models/new_model): its sandstone is the middle layer
 of the 3-layer model (Sand_3), so these are the middle-layer RVs of `inputs_v2()`, same names.
 """
 function inputs_onelayer()
