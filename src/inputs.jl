@@ -36,6 +36,18 @@ function inputs_v2()
 end
 
 """
+    inputs_onelayer()
+
+The 5 random inputs of the 1-layer model (models/onelayer_irz): its sandstone is the middle layer
+of the 3-layer model (Sand_3), so these are the middle-layer RVs of `inputs_v2()`, same names.
+"""
+function inputs_onelayer()
+    middle = (:thermal_conductivity_sandstone2, :specific_heat_capacity_sandstone2, :density_sandstone2,
+        :sandstone_porosity_parameter_3, :kappa_Sandstone_3)
+    return filter(rv -> rv.name in middle, inputs_v2())
+end
+
+"""
     inputs_v1()
 
 Old distributions (before commit 6865b24), used for the v1 datasets (v1_969, v1_pce).
