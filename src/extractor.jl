@@ -145,6 +145,37 @@ function extraction_temperatures_over_time_fast(output_path::String, x::Float64,
     return sort(results, by=x -> x[end])
 end
 
+# Node ids (1-based, into the bulk mesh) of a well-line mesh, e.g. ..._physical_group_Pump_line_3.vtu.
+# OGS writes the output on the bulk mesh in the same node order, so these index its point arrays.
+line_node_ids(line_mesh::String) = Int.(pv.read(line_mesh).point_data.get_array("bulk_node_ids")) .+ 1
+
+"""
+    well_series_fast(output_path, prod_ids, inj_ids; attempts=3)
+
+Time series of one OGS run at the wells, from the output files `*_ts_<step>_t_<time>.vtu` in
+`output_path`: `t` [s], `T_prod` [°C] (mean T on the production line), `p_prod`, `p_inj` [Pa]
+(mean pressure on the production and injection lines). The means are over the nodes exactly on
+the lines (`line_node_ids`), which have equal spacing, so they weight the well length uniformly.
+"""
+function well_series_fast(output_path::String, prod_ids::Vector{Int}, inj_ids::Vector{Int}; attempts::Int=3)
+    pattern = r"_ts_\d+_t_(\d+(?:\.\d+)?)\.vtu$"
+    files = filter(f -> occursin(pattern, f), readdir(output_path))
+    isempty(files) && error("$output_path: no OGS output files")
+    t = [parse(Float64, match(pattern, f).captures[1]) for f in files]
+    order = sortperm(t)
+
+    T_prod, p_prod, p_inj = Float64[], Float64[], Float64[]
+    for f in files[order]
+        file = joinpath(output_path, f)
+        T = read_vtu_array(file, "T", attempts)
+        p = read_vtu_array(file, "pressure", attempts)
+        push!(T_prod, mean(T[prod_ids]))
+        push!(p_prod, mean(p[prod_ids]))
+        push!(p_inj, mean(p[inj_ids]))
+    end
+    return (t=t[order], T_prod=T_prod, p_prod=p_prod, p_inj=p_inj)
+end
+
 
 # x = 2_250.0
 # y = 0.0
