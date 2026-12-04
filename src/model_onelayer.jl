@@ -9,10 +9,11 @@ include(joinpath(@__DIR__, "performance.jl"))
 # clay layers. Template in models/new_model, 5 random inputs (inputs_onelayer()).
 # Two variants of the brine viscosity: temperature dependent (tempVisc) or constant 5.99e-4 Pa·s.
 
-const OGS_CMD = "ogs"
+const OGS_CMD = get(ENV, "OGS", "ogs")   # path of the ogs binary, e.g. OGS=/path/to/ogs julia ...
 const SOURCE_DIR = joinpath(MODELS_DIR, "new_model")
 const VISCOSITY = "tempVisc" # or "constVisc"
-const sourcefile = "BW_One_Andrea_$(VISCOSITY).prj"
+prjfile(viscosity) = "BW_One_Andrea_$(viscosity).prj"
+const sourcefile = prjfile(VISCOSITY)
 
 const extrafiles = [
     "One_BW_line_domain_ini.vtu",
@@ -40,12 +41,11 @@ const inj_ids = line_node_ids(joinpath(SOURCE_DIR, "One_BW_line_physical_group_I
 const well_length = 1338.0 - 1309.1
 const doublet = Doublet(ρ_w=1139.0, c_w=3461.0, T_inj=30.0, Q=3.717e-4 * well_length)
 
-ogs = Solver(OGS_CMD, sourcefile; args="")
-
 extractor = Extractor(dir -> well_series_fast(dir, prod_ids, inj_ids), :wells)
 
-function ogs_model(workdir::String; cleanup::Bool=false, scheduler=nothing)
-    return ExternalModel(SOURCE_DIR, sourcefile, extractor, ogs;
+function ogs_model(workdir::String; viscosity::String=VISCOSITY, cleanup::Bool=false, scheduler=nothing)
+    prj = prjfile(viscosity)
+    return ExternalModel(SOURCE_DIR, prj, extractor, Solver(OGS_CMD, prj; args="");
         workdir=workdir, extras=extrafiles, cleanup=cleanup, scheduler=scheduler)
 end
 
