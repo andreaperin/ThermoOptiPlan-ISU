@@ -41,7 +41,18 @@ const inj_ids = line_node_ids(joinpath(SOURCE_DIR, "One_BW_line_physical_group_I
 const well_length = 1338.0 - 1309.1
 const doublet = Doublet(ρ_w=1139.0, c_w=3461.0, T_inj=30.0, Q=3.717e-4 * well_length)
 
-extractor = Extractor(dir -> well_series_fast(dir, prod_ids, inj_ids), :wells)
+# A run without any output (OGS failed at the start) gives a NaN series instead of an error, so it
+# does not stop the other runs; is_complete is false for it and all outputs are NaN.
+function wells_or_nan(dir)
+    try
+        return well_series_fast(dir, prod_ids, inj_ids)
+    catch err
+        @warn "no well series in $dir" exception = err
+        return (t=[0.0], T_prod=[NaN], p_prod=[NaN], p_inj=[NaN])
+    end
+end
+
+extractor = Extractor(wells_or_nan, :wells)
 
 function ogs_model(workdir::String; viscosity::String=VISCOSITY, cleanup::Bool=false, scheduler=nothing)
     prj = prjfile(viscosity)
