@@ -5,7 +5,7 @@ using JLD2
 using DataFrames
 using UncertaintyQuantification
 
-include(joinpath(@__DIR__, "..", "src", "model_3layers.jl"))
+include(joinpath(@__DIR__, "..", "..", "src", "model_3layers.jl"))
 
 const N_SAMPLES = 128
 const cleanup = true   # false keeps the raw .vtu files (~1.7 GB per run)

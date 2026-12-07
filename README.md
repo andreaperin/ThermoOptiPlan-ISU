@@ -8,7 +8,7 @@ Output: `crossing_year`, the year the mixed production temperature drops 1 K bel
 | Folder | Content |
 |---|---|
 | `src/` | model definition: random inputs, OGS model, post-processing, paths |
-| `scripts/` | OGS runs (`run_samples`, `run_nominal`); `surrogates/` fits (`pce`, `pce_wafp`, `ipm`, `lbfm`, `spline`, shared `settings.jl`); `sensitivity/` (`src`); `auxiliary/` dataset and figures |
+| `scripts/` | 1-layer OGS runs (`run_sensitivity_onelayer`, `run_local_onelayer`); `surrogates/` fits (`ipm`, `lbfm`, `spline`, shared `settings.jl`); `sensitivity/` (`src`, `scatter_onelayer`); `auxiliary/` figures and Felix data script; `tests/` 1-layer checks; `3layers/` finished 3-layer scripts (runs, PCE, datasets, PCE figures) |
 | `tools/` | `dataset.jl` (inputs + output DataFrame for GP training), `domain_analyzer.jl` |
 | `models/` | OGS inputs: `multilayer_irz` (template), `multilayer_irz_nominal` |
 | `data/` | generated: `runs/`, `surrogates/`, `sensitivity/`, `figures/` (not in git); `datasets/` (in git) |
@@ -24,7 +24,7 @@ python3 -m venv .venv && .venv/bin/pip install -r py_requirements.txt
 
 ## Run
 
-From the repository root. On the cluster: `sbatch scripts/surrogates/pce.sh` (data goes to `$THERMOOPTIPLAN_DATA`, set in the `.sh`).
+From the repository root. On the cluster: `sbatch scripts/3layers/pce.sh` (data goes to `$THERMOOPTIPLAN_DATA`, set in the `.sh`).
 
 ## Notes
 

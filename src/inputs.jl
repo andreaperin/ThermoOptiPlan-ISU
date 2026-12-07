@@ -6,7 +6,7 @@ using UncertaintyQuantification
 """
     inputs_v2()
 
-Current per-layer distributions, used by run_samples.jl and for the v2 datasets (v2_128, v2_123).
+Current per-layer distributions, used by scripts/3layers/run_samples.jl and for the v2 datasets (v2_128, v2_123).
 """
 function inputs_v2()
     # Normal with σ = 10% of the nominal value, truncated at ±20% around it
