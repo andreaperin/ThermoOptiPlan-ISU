@@ -145,9 +145,28 @@ function extraction_temperatures_over_time_fast(output_path::String, x::Float64,
     return sort(results, by=x -> x[end])
 end
 
+# Read one inline binary data array (format="binary", zlib, UInt32 header) of a small .vtu file,
+# e.g. the physical-group meshes written by msh2vtu. Pure Julia: no pyvista, so it is safe on
+# Distributed workers (pyvista objects crash Python's garbage collector there).
+function read_vtu_inline_array(file::String, name::String, T::Type)
+    s = read(file, String)
+    m = match(Regex("<DataArray[^>]*Name=\"$name\"[^>]*>\\s*([A-Za-z0-9+/=]+)\\s*</DataArray>"), s)
+    m === nothing && error("$file: no inline array $name")
+    text = m.captures[1]
+    # header: [number of blocks, block size, last block size, compressed size of each block] as UInt32
+    nblocks = Int(reinterpret(UInt32, base64decode(text[1:8])[1:4])[1])
+    header_length = 4 * cld(4 * (3 + nblocks), 3)
+    sizes = Int.(reinterpret(UInt32, base64decode(text[1:header_length]))[4:end])
+    compressed = base64decode(text[header_length+1:end])
+    length(compressed) == sum(sizes) || error("$file: $name is truncated")
+    bounds = cumsum([0; sizes])
+    bytes = reduce(vcat, [transcode(ZlibDecompressor, compressed[bounds[i]+1:bounds[i+1]]) for i in 1:nblocks])
+    return collect(reinterpret(T, bytes))
+end
+
 # Node ids (1-based, into the bulk mesh) of a well-line mesh, e.g. ..._physical_group_Pump_line_3.vtu.
 # OGS writes the output on the bulk mesh in the same node order, so these index its point arrays.
-line_node_ids(line_mesh::String) = Int.(pv.read(line_mesh).point_data.get_array("bulk_node_ids")) .+ 1
+line_node_ids(line_mesh::String) = Int.(read_vtu_inline_array(line_mesh, "bulk_node_ids", UInt64)) .+ 1
 
 """
     well_series_fast(output_path, prod_ids, inj_ids; attempts=3)
