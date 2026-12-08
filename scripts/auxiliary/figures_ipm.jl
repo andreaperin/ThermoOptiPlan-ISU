@@ -25,12 +25,14 @@ function plot_ipm(file::String, key::String; name::String = key)
 
     # 1. Parity plot: OGS value vs IPM interval, test points outside the interval in red
     mid = (lb .+ ub) ./ 2
-    ymin, ymax = minimum([lb; y]) - 0.2, maximum([ub; y]) + 0.2
+    lo_, hi_ = minimum([lb; y]), maximum([ub; y])
+    pad = 0.02 * (hi_ - lo_) # margin around the points
+    ymin, ymax = lo_ - pad, hi_ + pad
     p_parity = @pgf Axis(
         {
             title = "IPM $name - coverage $(round(100 * mean(inside), digits = 1))\\%",
-            xlabel = "crossing year OGS [y]",
-            ylabel = "crossing year IPM [y]",
+            xlabel = "$OUTPUT_NAME OGS [$OUTPUT_UNIT]",
+            ylabel = "$OUTPUT_NAME IPM [$OUTPUT_UNIT]",
             grid = "major",
             legend_pos = "north west",
             xmin = ymin, xmax = ymax, ymin = ymin, ymax = ymax,
@@ -57,7 +59,7 @@ function plot_ipm(file::String, key::String; name::String = key)
         {
             title = "IPM $name: interval minus OGS value",
             xlabel = "test sample (sorted by OGS value)",
-            ylabel = "IPM bound - OGS [y]",
+            ylabel = "IPM bound - OGS [$OUTPUT_UNIT]",
             grid = "major",
             legend_pos = "north west",
         },

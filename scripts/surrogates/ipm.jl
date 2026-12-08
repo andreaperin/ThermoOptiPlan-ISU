@@ -4,7 +4,7 @@ include(joinpath(@__DIR__, "settings.jl")) # DATASET, TEST_PERCENT, TAG, train_t
 
 train, test = train_test_split()
 
-output = :crossing_year
+output = OUTPUT # set in settings.jl
 inputs = Symbol.(names(train, Not(output)))
 
 # IPM not SCALED
@@ -17,7 +17,7 @@ y = test[!, output]
 inside = lb .<= y .<= ub
 
 println("test coverage: ", mean(inside))
-println("mean width:    ", mean(ub .- lb), " years")
+println("mean width:    ", mean(ub .- lb), " ", OUTPUT_UNIT)
 println("β for ≥90% coverage: ", reliability(ipm_not_scaled, 0.1))
 
 mkpath(SURROGATES_DIR)
@@ -37,7 +37,7 @@ y = test[!, output]
 inside = lb .<= y .<= ub
 
 println("test coverage: ", mean(inside))
-println("mean width:    ", mean(ub .- lb), " years")
+println("mean width:    ", mean(ub .- lb), " ", OUTPUT_UNIT)
 println("β for ≥90% coverage: ", reliability(ipm_scaled, 0.1))
 
 mkpath(SURROGATES_DIR)

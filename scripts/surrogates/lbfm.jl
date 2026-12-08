@@ -6,7 +6,7 @@ BASIS = "monomial_deg$(DEGREE)" # name of the basis in the file names (other bas
 
 train, test = train_test_split()
 
-output = :crossing_year
+output = OUTPUT # set in settings.jl
 inputs = Symbol.(names(train, Not(output)))
 
 scale, lo, hi = scaler(train, inputs)
@@ -27,14 +27,14 @@ evaluate!(lbfm, pred)
 ŷ = pred[!, output]
 y = test[!, output]
 
-# errors on the test set [years]
+# errors on the test set [OUTPUT_UNIT]
 err = ŷ .- y
 rmse = sqrt(mean(err .^ 2))
 maxerr = maximum(abs.(err))
 r2 = 1 - sum(err .^ 2) / sum((y .- mean(y)) .^ 2)
 
-println("test RMSE:      ", rmse, " years")
-println("test max error: ", maxerr, " years")
+println("test RMSE:      ", rmse, " ", OUTPUT_UNIT)
+println("test max error: ", maxerr, " ", OUTPUT_UNIT)
 println("test R²:        ", r2)
 
 mkpath(SURROGATES_DIR)

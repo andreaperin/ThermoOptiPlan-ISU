@@ -22,12 +22,14 @@ function plot_lbfm(file::String; name::String)
     err = ŷ .- y
 
     # 1. Parity plot: OGS value vs LBFM prediction
-    ymin, ymax = minimum([ŷ; y]) - 0.2, maximum([ŷ; y]) + 0.2
+    lo_, hi_ = minimum([ŷ; y]), maximum([ŷ; y])
+    pad = 0.02 * (hi_ - lo_) # margin around the points
+    ymin, ymax = lo_ - pad, hi_ + pad
     p_parity = @pgf Axis(
         {
-            title = "LBFM $name - RMSE $(round(res["rmse"], digits = 3)) y, \$R^2\$ $(round(res["r2"], digits = 5))",
-            xlabel = "crossing year OGS [y]",
-            ylabel = "crossing year LBFM [y]",
+            title = "LBFM $name - RMSE $(round(res["rmse"], digits = 3)) $OUTPUT_UNIT, \$R^2\$ $(round(res["r2"], digits = 5))",
+            xlabel = "$OUTPUT_NAME OGS [$OUTPUT_UNIT]",
+            ylabel = "$OUTPUT_NAME LBFM [$OUTPUT_UNIT]",
             grid = "major",
             xmin = ymin, xmax = ymax, ymin = ymin, ymax = ymax,
         },
@@ -43,7 +45,7 @@ function plot_lbfm(file::String; name::String)
         {
             title = "LBFM $name: prediction minus OGS value",
             xlabel = "test sample (sorted by OGS value)",
-            ylabel = "LBFM - OGS [y]",
+            ylabel = "LBFM - OGS [$OUTPUT_UNIT]",
             grid = "major",
             legend_pos = "outer north east",
         },
