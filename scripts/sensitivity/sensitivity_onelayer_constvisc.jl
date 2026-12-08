@@ -9,7 +9,7 @@
 # The inputs are sampled uniformly on their supports, so the measures describe each input over its whole
 # range, not under the v3 distributions.
 #
-#   julia --project=. scripts/sensitivity/scatter_onelayer.jl
+#   julia --project=. scripts/sensitivity/sensitivity_onelayer_constvisc.jl
 #
 # Saves FIGURES_DIR/<dataset>_scatter/<output>_vs_<input>.pdf (4 outputs × 5 inputs = 20 files) and
 #       SENSITIVITY_DIR/<dataset>_measures.jld2 (table `measures`)

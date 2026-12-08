@@ -8,7 +8,7 @@ Output: `crossing_year`, the year the mixed production temperature drops 1 K bel
 | Folder | Content |
 |---|---|
 | `src/` | model definition: random inputs, OGS model, post-processing, paths |
-| `scripts/` | 1-layer OGS runs (`run_sensitivity_onelayer`, `run_local_onelayer`); `surrogates/` fits (`ipm`, `lbfm`, `spline`, shared `settings.jl`); `sensitivity/` (`src`, `scatter_onelayer`); `auxiliary/` figures and Felix data script; `tests/` 1-layer checks; `3layers/` finished 3-layer scripts (runs, PCE, datasets, PCE figures) |
+| `scripts/` | 1-layer OGS runs (`run_sensitivity_onelayer`, `run_local_onelayer`); `surrogates/` fits (`ipm`, `lbfm`, `spline`, shared `settings.jl`); `sensitivity/` (`src`, `sensitivity_onelayer_constvisc`); `auxiliary/` figures and Felix data script; `tests/` 1-layer checks; `3layers/` finished 3-layer scripts (runs, PCE, datasets, PCE figures) |
 | `tools/` | `dataset.jl` (inputs + output DataFrame for GP training), `domain_analyzer.jl` |
 | `models/` | OGS inputs: `multilayer_irz` (template), `multilayer_irz_nominal` |
 | `data/` | generated: `runs/`, `surrogates/`, `sensitivity/`, `figures/` (not in git); `datasets/` (in git) |
