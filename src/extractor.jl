@@ -29,7 +29,14 @@ using PyCall
 using Statistics
 using Base64
 using CodecZlib
-pv = pyimport("pyvista")
+# pyvista is only needed by the old 3-layer readers (pv.read below); the 1-layer pipeline
+# (read_vtu_array, line_node_ids, well_series_fast) is pure Julia and runs without it.
+pv = try
+    pyimport("pyvista")
+catch err
+    @warn "pyvista not available in $(PyCall.python): only the pure-Julia .vtu readers work" exception = err
+    nothing
+end
 
 function _average_extraction_temperature(outputfile::String, mask)
     mesh = pv.read(outputfile)
