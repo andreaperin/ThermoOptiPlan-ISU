@@ -29,7 +29,7 @@ function plot_gp(file::String; name::String)
     ymin, ymax = lo_ - pad, hi_ + pad
     p_parity = @pgf Axis(
         {
-            title = "GP $name - RMSE $(@sprintf("%.3g", res["rmse"])) $OUTPUT_UNIT, \$R^2\$ $(round(res["r2"], digits = 6))",
+            title = "GP $name - RMSE $(@sprintf("%.3g", res["rmse"])) $OUTPUT_UNIT, \$R^2\$ $(@sprintf("%.7f", res["r2"]))",
             xlabel = "$OUTPUT_NAME OGS [$OUTPUT_UNIT]",
             ylabel = "$OUTPUT_NAME GP [$OUTPUT_UNIT]",
             grid = "major",
